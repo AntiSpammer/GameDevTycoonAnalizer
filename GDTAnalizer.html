@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Dev Tycoon: анализатор игры</title>
+<style>
+:root{color-scheme:light;--bg:#eef0f6;--p:#fff;--t:#1c2033;--l:#cdd2e0;--a:#4b3fd1;--g:#bfe6b4;--n:#e2e4ea;--r:#f2bcbc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171a2b;--p:#222640;--t:#eceefa;--l:#3b4061;--a:#a89fff;--g:#2f6b35;--n:#444960;--r:#823539}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:26px}h2{font-size:18px;margin:20px 0 8px}
+button,select,input{font:inherit;color:inherit;background:var(--p);border:1px solid var(--l);border-radius:6px;padding:8px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}nav button.on{border-color:var(--a);border-bottom-width:4px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}label{display:grid;gap:2px}
+.box{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:14px;margin-top:12px}
+.score{font-size:44px;font-weight:800;color:var(--a)}.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--p)}td,th{border:1px solid var(--l);padding:5px 7px;text-align:center;white-space:nowrap}
+td:first-child{text-align:left}.g{background:var(--g)}.n{background:var(--n)}.r{background:var(--r)}
+.bar{height:10px;background:var(--n);border-radius:5px}.bar i{display:block;height:100%;background:var(--a);border-radius:5px}
+.s{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;margin:5px 0}
+</style></head><body><main>
+<h1>Анализатор игры для Game Dev Tycoon</h1>
+<nav id="nav"></nav><div id="app"></div></main>
+<script>
+const G=['Экшен','Приключения','РПГ','Симулятор','Стратегия','Казуальная'],A=['Дети (Y)','Все (E)','Взрослые (M)'];
+const S=['Движок','Геймплей','Сюжет/Квесты','Диалоги','Дизайн уровней','ИИ','Дизайн мира','Графика','Звук'];
+const parse=s=>s.split(';').map(x=>x.split(':'));
+const T=parse("Самолёты (Airplane):3z1333332;Пришельцы (Aliens):313z2y233;Альтернативная история:31312zz33;Бизнес:z1133z23y;Город:yzy33y231;Комедия:z31zz3123;Киберпанк*:3131yzy23;Танцы:yzz3z3321;Детектив*:z331z2231;Подземелье:31333z133;Эволюция:yzz33z13y;Фэнтези:33313z333;Мода:z133z331z;Разработка игр:zyz3z123y;Правительство:zzz33yz31;Хакинг:y1y33zy23;История:111332132;Хоррор:331zy1z23;Больница:zz131yy31;Охота:3223y2232;Закон*:z3222z13y;Жизнь:z323z1331;Боевые искусства:3133y3y23;Средневековье:33313y332;Военная тема:3z133zy23;Кино:11z3z3232;Музыка*:32z3z3321;Мистика*:z331z1123;Ниндзя:311z12322;Пираты:1322y1331;Постапокалипсис:313z2zz23;Тюрьма:33131zy23;Гонки*:2z13y3332;Ритм*:3yy3z3321;Романтика:z312z2133;Школа:13333132y;Sci-Fi:333331133;Космос:31z33y133;Спорт*:3zz3y3331;Шпионы:3331y1123;Супергерои:3z2zzy333;Хирургия:1yz3yz132;Путешествия во времени:233yzy231;Транспорт:zzz33z23y;НЛО:31z131132;Вампиры:313zzyy33;Виртуальный питомец:z1232331y;Словарные игры:zzz33323z;Оборотни:313zzyy23;Дикий Запад:2y3zzy323;Зомби:32zz23213");
+const P=parse("PC:23233z123;G64:23223y123;TES:1y11y332z;Master V:2y11y323y;Gameling:1y22z332z;Vena Gear:2112z3231;Vena Oasis:3112zy132;Super TES:2223y232y;Playsystem:3132yz132;TES 64:21y1y2322;DreamVast:3y13yyy33;Playsystem 2:3132y2231;mBox:3122yy132;Game Sphere:11y1y3221;GS:223223321;PPS:3y3111123;mBox 360:3232y2123;Nuu:1zy3y333y;Playsystem 3:3223y1132;grPhone:11y2y323z;grPad:12y22323z;mPad:y212y2y21;Wuu:2y13y323y;OYA:2y1213132;mBox One:3122y2y31;Playsystem 4:3132y2132;mBox Next:2221y3231;Playsystem 5:3y23y2132;Своя консоль:?????????");
+// Важность ползунков (%) и метки по одному жанру
+const I=[[100,80,0,0,80,100,0,100,80],[80,75,100,50,100,25,100,80,25],[25,80,100,100,80,0,100,80,25],[100,100,25,0,100,100,50,100,80],[80,100,0,0,100,80,0,100,80],[0,100,0,0,100,0,0,100,80]];
+const M=['++--++0++','-0++0-++0','-++++0++0','++0-++0++','++0-++0++','-+--+--++'],R=[1.8,.4,.6,1.6,1.6,.5];
+// Комбо жанров, порядок как в таблице: [T/D, метки]
+const C=parse("1.33:200y02020;1.40:220y22020;1.73:22yz23032;1.67:22yz22022;1.37:02yz20y32;0.87:002000220;0.47:y0330y320;0.80:y02200220;0.73:y0220y300;0.43:z0220z220;1.00:022020220;0.53:y0330y320;0.93:y22220220;0.87:y22220300;0.57:z2222y220;1.67:22yy23032;1.20:020002020;1.27:020022020;1.53:230y22022;1.23:03yy20y32;1.53:22yz22202;1.07:020020300;1.13:020020300;1.47:230y22202;1.10:03yy30202;0.93:y2yz2yy32;0.47:z2002z020;0.53:z2002z020;0.87:y3yy2yy32;0.80:y3yy3y022");
+const DT=[[180,710],[720,180],[720,180],[810,90],[360,540],[180,720],[540,360],[450,450],[540,360]];
+const FR=parse("PC:+,++,++;Govodore 64 (G64):+,++,+;TES:+,o,r;Master V:+,o,r;Gameling:+,r,r;Vena Gear:+,r,r;Vena Oasis:o,+,o;Super TES:+,o,r;PlaySystem:+,o,o;TES 64:+,o,r;DreamVast:+,r,o;PlaySystem 2:+,o,o;mBox:+,o,o;Game Sphere:+,o,r;GS:+,r,r;PPS:+,r,o;mBox 360:+,++,++;Nuu:+,o,o;PlaySystem 3:+,++,++;grPhone:+,r,r;grPad:+,r,r;mPad:+,+,r;Wuu:+,o,o;mBox Next:+,++,++;PlaySystem 4:+,++,++;Custom console:+,++,++");
+const V={3:3,2:2,1:1,0:0,y:-2,z:-3},Y={3:'+++',2:'++',1:'+',0:'~',y:'−−',z:'−−−','?':'???'};
+const cls=c=>'123+'.includes(c)?'g':'yz-'.includes(c)?'r':'n';
+const cell=c=>`<td class="${cls(c)}">${Y[c]||c}</td>`;
+const table=(h,rows)=>`<div class="w"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+const $=id=>document.getElementById(id);
+const sel=(id,label,list,any)=>`<label>${label}<select id="${id}">${any?`<option value="-1">${any}</option>`:''}${list.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>`;
+const names=a=>a.map(x=>x[0]);
+
+// Оценка 0..100. Веса: тема+жанр 40%, платформа+жанр 25%, тема+аудитория 20%, платформа+аудитория 15%
+function score(t,g,g2,a,p){
+ const mix=s=>g2<0?V[s[g]]:(V[s[g]]*2+V[s[g2]])/3;
+ const parts=[[mix(T[t][1]),40],[V[T[t][1][6+a]],20]];
+ if(P[p][1][0]!='?')parts.push([mix(P[p][1]),25],[V[P[p][1][6+a]],15]);
+ return Math.round(parts.reduce((s,[v,w])=>s+(v+3)/6*w,0)/parts.reduce((s,x)=>s+x[1],0)*100);
+}
+const best=(n,f)=>[...Array(n).keys()].map(i=>[i,f(i)]).sort((a,b)=>b[1]-a[1]);
+
+function build(){
+ const t=+$('t').value,g=+$('g').value,a=+$('a').value,p=+$('p').value;let g2=+$('g2').value;if(g2==g)g2=-1;
+ const sc=score(t,g,g2,a,p),combo=g2<0?null:C[g*5+(g2<g?g2:g2-1)];
+ const ratio=combo?+combo[0]:R[g];
+ const marks=combo?[...combo[1]]:[...M[g]];
+ const w=combo?marks.map(c=>({3:100,2:80,0:50,y:15,z:0})[c]):I[g];
+ let D=0,Te=0,html='';
+ for(let st=0;st<3;st++){
+  const ids=[0,1,2].map(i=>st*3+i),sum=ids.reduce((s,i)=>s+w[i],0);
+  html+=`<h2>Этап ${st+1}</h2>`+ids.map(i=>{const q=w[i]/sum,m=marks[i];D+=q*DT[i][0];Te+=q*DT[i][1];
+   return `<div class="s"><span class="${cls(m)}">&nbsp;${S[i]} ${combo?Y[m]:m=='0'?'~':m}</span><div class="bar"><i style="width:${q*100}%"></i></div><span>${Math.round(q*100)}% времени</span></div>`}).join('');
+ }
+ const warn=[['тема и жанр',T[t][1][g]],['тема и аудитория',T[t][1][6+a]],['платформа и жанр',P[p][1][g]],['платформа и аудитория',P[p][1][6+a]]].filter(x=>'yz'.includes(x[1])).map(x=>x[0]);
+ const top=(title,list,f)=>`<p><b>${title}:</b> ${best(list.length,f).filter(x=>!Number.isNaN(x[1])).slice(0,4).map(x=>`${list[x[0]]} (${x[1]})`).join(', ')}</p>`;
+ $('out').innerHTML=`<div class="box"><div class="score">${sc}/100</div><b>${sc>=85?'Отличное сочетание, делай!':sc>=70?'Хорошее сочетание':sc>=50?'Средне, есть варианты лучше':'Слабо, лучше поменять'}</b>
+ <p>${warn.length?'Плохо сочетаются: '+warn.join('; ')+'.':'Явных конфликтов нет.'}${P[p][1][0]=='?'?' Для своей консоли данных по системам нет (???), считаю только тему.':''}</p></div>
+ <div class="box"><b>Целевое Техника/Дизайн: ${ratio}</b>. Расчётное по этим долям: ${(Te/D).toFixed(2)}${html}
+ <p>Доли времени — ориентир по таблицам. Если игра не даёт поставить 0%, оставь минимум.</p></div>
+ <div class="box"><h2>Что подойдёт лучше</h2>
+ ${top('Платформы',names(P),i=>P[i][1][0]=='?'?NaN:score(t,g,g2,a,i))}
+ ${top('Темы',names(T),i=>score(i,g,g2,a,p))}
+ ${top('Жанры',G,i=>score(t,i,-1,a,p))}
+ ${top('Аудитория',A,i=>score(t,g,g2,i,p))}</div>`;
+}
+function rating(){
+ const f=['ft','fg','fa','fp'].map(i=>+$(i).value),res=[];
+ const rng=(v,n)=>v<0?[...Array(n).keys()]:[v];
+ for(const t of rng(f[0],T.length))for(const g of rng(f[1],6))for(const a of rng(f[2],3))for(const p of rng(f[3],P.length-1))res.push([score(t,g,-1,a,p),t,g,a,p]);
+ res.sort((a,b)=>b[0]-a[0]);
+ $('list').innerHTML=table(['Балл','Тема','Жанр','Аудитория','Платформа'],res.slice(0,40).map(([s,t,g,a,p])=>`<tr><td>${s}</td><td>${T[t][0]}</td><td>${G[g]}</td><td>${A[a]}</td><td>${P[p][0]}</td></tr>`));
+}
+function tables(){
+ const q=$('q').value.toLowerCase(),f=l=>l.filter(x=>x[0].toLowerCase().includes(q));
+ const gh=[...G,'Y','E','M'],rows=l=>f(l).map(x=>`<tr><td>${x[0]}</td>${[...x[1]].map(cell).join('')}</tr>`);
+ $('tb').innerHTML=`<h2>Темы × жанры и аудитория</h2>${table(['Тема',...gh],rows(T))}
+ <h2>Платформы × жанры и аудитория</h2>${table(['Система',...gh],rows(P))}
+ <h2>Консоли × аудитория (отдельная французская таблица)</h2>${table(['Консоль',...A],f(FR).map(x=>`<tr><td>${x[0]}</td>${x[1].split(',').map(v=>`<td class="${v=='r'?'r':v=='o'?'n':'g'}">${v=='r'||v=='o'?'−':v}</td>`).join('')}</tr>`))}
+ <h2>Важность ползунков по жанрам</h2>${table(['Жанр',...S],I.map((r,g)=>`<tr><td>${G[g]} (T/D ${R[g]})</td>${r.map((v,i)=>`<td class="${cls(M[g][i])}">${v} ${M[g][i]=='0'?'~':M[g][i]}</td>`).join('')}</tr>`))}
+ <h2>Комбинации двух жанров</h2>${table(['Жанр 1 / 2','T/D',...S],C.map((c,k)=>{const g=Math.floor(k/5),j=k%5,h=j<g?j:j+1;return `<tr><td>${G[g]} / ${G[h]}</td><td>${c[0]}</td>${[...c[1]].map(cell).join('')}</tr>`}))}
+ <h2>Очки дизайна и технологии по ползункам</h2>${table(['Ползунок','Дизайн','Технология'],DT.map((d,i)=>`<tr><td>${S[i]}</td><td>${d[0]}</td><td>${d[1]}</td></tr>`))}`;
+}
+const pages={
+'Конструктор':()=>{$('app').innerHTML=`<div class="f">${sel('t','Тема',names(T))}${sel('g','Жанр',G)}${sel('g2','Второй жанр',G,'Нет')}${sel('a','Аудитория',A)}${sel('p','Платформа',names(P))}</div><div id="out"></div>`;$('a').value=1;$('app').onchange=build;build()},
+'Топ комбинаций':()=>{$('app').innerHTML=`<p>Зафиксируй то, что уже есть, остальное подберётся. Показаны 40 лучших с одним жанром.</p><div class="f">${sel('ft','Тема',names(T),'Любая')}${sel('fg','Жанр',G,'Любой')}${sel('fa','Аудитория',A,'Любая')}${sel('fp','Платформа',names(P).slice(0,-1),'Любая')}</div><div class="box" id="list"></div>`;$('app').onchange=rating;rating()},
+'Все таблицы':()=>{$('app').innerHTML=`<input id="q" placeholder="Поиск темы или платформы"><div id="tb"></div>`;$('app').onchange=null;$('q').oninput=tables;tables()},
+'Советы':()=>{$('app').onchange=null;$('app').innerHTML=`<div class="box"><ul>
+<li>Делай отчёты по играм: они дают очки исследований и подсказки о сочетаниях.</li>
+<li>PC — безопасный выбор почти для любого жанра, но по таблице он плох для казуальных.</li>
+<li>Исследуй новые функции и собирай из них свои движки.</li>
+<li>Новый хит должен превзойти твой прошлый результат, поэтому улучшай игры постепенно.</li>
+<li>Когда денег мало, бери контракты.</li></ul>
+<p>Звёздочка у темы перенесена из исходной таблицы. Балл 0–100 — моя формула поверх таблиц, а не оценка из игры. Французская таблица консолей расходится с английской, поэтому в расчёте участвует только английская.</p></div>`}};
+for(const k in pages){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[...$('nav').children].forEach(x=>x.classList.toggle('on',x==b));pages[k]()};$('nav').append(b)}
+$('nav').firstChild.click();
+</script></body></html>
