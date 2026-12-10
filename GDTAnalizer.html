@@ -2,19 +2,28 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Dev Tycoon: анализатор игры</title>
 <style>
-:root{color-scheme:light;--bg:#eef0f6;--p:#fff;--t:#1c2033;--l:#cdd2e0;--a:#4b3fd1;--g:#bfe6b4;--n:#e2e4ea;--r:#f2bcbc}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171a2b;--p:#222640;--t:#eceefa;--l:#3b4061;--a:#a89fff;--g:#2f6b35;--n:#444960;--r:#823539}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:26px}h2{font-size:18px;margin:20px 0 8px}
-button,select,input{font:inherit;color:inherit;background:var(--p);border:1px solid var(--l);border-radius:6px;padding:8px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}nav button.on{border-color:var(--a);border-bottom-width:4px}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}label{display:grid;gap:2px}
-.box{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:14px;margin-top:12px}
-.score{font-size:44px;font-weight:800;color:var(--a)}.w{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--p)}td,th{border:1px solid var(--l);padding:5px 7px;text-align:center;white-space:nowrap}
-td:first-child{text-align:left}.g{background:var(--g)}.n{background:var(--n)}.r{background:var(--r)}
-.bar{height:10px;background:var(--n);border-radius:5px}.bar i{display:block;height:100%;background:var(--a);border-radius:5px}
-.s{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;margin:5px 0}
+:root{color-scheme:light;--bg:#e9edfb;--b1:#8fb8ff;--b2:#ffb3d9;--b3:#9ff0dc;--p:rgba(255,255,255,.5);--t:#1b1e33;--l:rgba(255,255,255,.75);--line:rgba(60,70,130,.14);--a:#5146d8;--g:rgba(80,195,90,.34);--n:rgba(125,132,160,.15);--r:rgba(230,75,85,.30)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12142a;--b1:#3440a8;--b2:#7c2d6c;--b3:#13675f;--p:rgba(255,255,255,.08);--t:#f0f1ff;--l:rgba(255,255,255,.16);--line:rgba(255,255,255,.10);--a:#b3aaff;--g:rgba(70,190,90,.36);--n:rgba(160,168,210,.13);--r:rgba(235,70,85,.36)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--t);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 10% 12%,var(--b1),transparent 42%),radial-gradient(circle at 92% 28%,var(--b2),transparent 40%),radial-gradient(circle at 45% 95%,var(--b3),transparent 45%)}
+main{max-width:1000px;margin:auto;padding:24px 16px}h1{margin:0 0 18px;font-size:clamp(23px,4vw,32px);letter-spacing:-.02em;line-height:1.2}h2{font-size:18px;margin:20px 0 10px}
+nav,.box,.f,.w,button,select,input{background:var(--p);border:1px solid var(--l);box-shadow:inset 0 1px 0 var(--l),0 8px 28px rgba(20,25,80,.10);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+nav{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:26px;margin-bottom:16px}
+button,select,input{font:inherit;color:inherit;border-radius:14px;padding:10px 14px;outline-offset:2px}
+button{cursor:pointer;border-radius:22px;transition:background .2s,transform .15s}nav button{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button:hover{background:var(--p)}button:active{transform:scale(.96)}
+nav button.on{background:var(--p);border-color:var(--l);box-shadow:inset 0 1px 0 var(--l),0 4px 14px rgba(20,25,80,.16);color:var(--a);font-weight:600}
+select,input{width:100%;min-width:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--l)}option{background:var(--bg);color:var(--t)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:14px;border-radius:22px}label{display:grid;gap:4px;font-size:13px}
+.box{border-radius:22px;padding:18px;margin-top:14px}.score{font-size:60px;font-weight:800;color:var(--a);letter-spacing:-.04em;line-height:1.1}
+.w{overflow:auto;max-height:70vh;border-radius:18px}.box .w{box-shadow:none}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 10px;text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:var(--bg)}td:first-child{text-align:left}.g{background:var(--g)}.n{background:var(--n)}.r{background:var(--r)}
+.bar{height:12px;background:var(--n);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),#4fb6e8)}
+.s{display:grid;grid-template-columns:minmax(130px,170px) 1fr 90px;gap:10px;align-items:center;margin:7px 0}.s span:first-child{border-radius:9px;padding:3px 4px}
+input{margin-bottom:4px}
+@media(max-width:520px){.s{grid-template-columns:1fr auto}.s .bar{grid-row:2;grid-column:1/-1}}
 </style></head><body><main>
 <h1>Анализатор игры для Game Dev Tycoon</h1>
 <nav id="nav"></nav><div id="app"></div></main>
