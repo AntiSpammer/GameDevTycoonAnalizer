@@ -24,14 +24,26 @@ th{position:sticky;top:0;background:var(--bg)}td:first-child{text-align:left}.g{
 .s{display:grid;grid-template-columns:minmax(130px,170px) 1fr 90px;gap:10px;align-items:center;margin:7px 0}.s span:first-child{border-radius:9px;padding:3px 4px}
 input{margin-bottom:4px}
 @media(max-width:520px){.s{grid-template-columns:1fr auto}.s .bar{grid-row:2;grid-column:1/-1}}
+
+.hero{margin-bottom:16px}.hero p{margin:4px 0 0;opacity:.7}h1{margin:0;background:linear-gradient(100deg,var(--a),#e0529c 55%,#1ea7c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:8px;z-index:5;display:flex;width:max-content;max-width:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.cols .box{margin:0 0 14px;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.step{display:block;font-weight:700;margin:14px 0 7px}.step:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{padding:8px 13px;box-shadow:none}
+.chips button[aria-pressed=true]{background:linear-gradient(120deg,#5b4fe0,#b4468f);color:#fff;border-color:transparent}
+.ring{--v:0;width:150px;height:150px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--n) 0)}
+.ring b{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:44px}
+.center{text-align:center}.act{display:flex;gap:8px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<h1>Анализатор игры для Game Dev Tycoon</h1>
+<header class="hero"><h1>🎮 Game Dev Lab</h1><p>Собери хит в Game Dev Tycoon: подбор темы, платформы и ползунков</p></header>
 <nav id="nav"></nav><div id="app"></div></main>
 <script>
 const G=['Экшен','Приключения','РПГ','Симулятор','Стратегия','Казуальная'],A=['Дети (Y)','Все (E)','Взрослые (M)'];
 const S=['Движок','Геймплей','Сюжет/Квесты','Диалоги','Дизайн уровней','ИИ','Дизайн мира','Графика','Звук'];
 const parse=s=>s.split(';').map(x=>x.split(':'));
-const T=parse("Самолёты (Airplane):3z1333332;Пришельцы (Aliens):313z2y233;Альтернативная история:31312zz33;Бизнес:z1133z23y;Город:yzy33y231;Комедия:z31zz3123;Киберпанк*:3131yzy23;Танцы:yzz3z3321;Детектив*:z331z2231;Подземелье:31333z133;Эволюция:yzz33z13y;Фэнтези:33313z333;Мода:z133z331z;Разработка игр:zyz3z123y;Правительство:zzz33yz31;Хакинг:y1y33zy23;История:111332132;Хоррор:331zy1z23;Больница:zz131yy31;Охота:3223y2232;Закон*:z3222z13y;Жизнь:z323z1331;Боевые искусства:3133y3y23;Средневековье:33313y332;Военная тема:3z133zy23;Кино:11z3z3232;Музыка*:32z3z3321;Мистика*:z331z1123;Ниндзя:311z12322;Пираты:1322y1331;Постапокалипсис:313z2zz23;Тюрьма:33131zy23;Гонки*:2z13y3332;Ритм*:3yy3z3321;Романтика:z312z2133;Школа:13333132y;Sci-Fi:333331133;Космос:31z33y133;Спорт*:3zz3y3331;Шпионы:3331y1123;Супергерои:3z2zzy333;Хирургия:1yz3yz132;Путешествия во времени:233yzy231;Транспорт:zzz33z23y;НЛО:31z131132;Вампиры:313zzyy33;Виртуальный питомец:z1232331y;Словарные игры:zzz33323z;Оборотни:313zzyy23;Дикий Запад:2y3zzy323;Зомби:32zz23213");
+const T=parse("Самолёты (Airplane):3z1333332;Пришельцы (Aliens):313z2y233;Альтернативная история:31312zz33;Бизнес:z1133z23y;Город:yzy33y231;Комедия:z31zz3123;Киберпанк*:3131yzy23;Танцы:yzz3z3321;Детектив*:z331z2231;Подземелье:31333z133;Эволюция:yzz33z13y;Фэнтези:33313z333;Мода:z133z331z;Разработка игр:zyz3z123y;Правительство:zzz33yz31;Хакинг:y1y33zy23;История:111332132;Хоррор:331zy1z23;Больница:zz131yy31;Охота:3223y2232;Закон*:z3222z13y;Жизнь:z323z1331;Боевые искусства:3133y3y23;Средневековье:33313y332;Военная тема:3z133zy23;Кино:11z3z3232;Музыка*:32z3z3321;Мистика*:z331z1123;Ниндзя:311z12322;Пираты:1322y1331;Постапокалипсис:313z2zz23;Тюрьма:33131zy23;Гонки*:2z13y3332;Ритм*:3yy3z3321;Романтика:z312z2133;Школа:13333132y;Sci-Fi:333331133;Космос:31z33y133;Спорт*:3zz3y3331;Шпионы:3331y1123;Супергерои:3z2zzy333;Хирургия:1yz3yz132;Путешествия во времени:233yzy231;Транспорт:zzz33z23y;НЛО:31z131132;Вампиры:313zzyy33;Виртуальный питомец:z1232331y;Словарные игры:zzz33323z;Оборотни:313zzyy23;Дикий Запад:2y3zzy323;Зомби:32zz23213;Абстракция 🆕:23zz1z123;Ассасины 🆕:3y31zzz13;Колонизация 🆕:yzz33yy31;Стройка 🆕:yzz321122;Кулинария 🆕:2y13y313z;Криминал 🆕:3y12yzz13;Катастрофы 🆕:21y33yy23;Антиутопия 🆕:12132zz13;Экспедиция 🆕:y2z23z132;Экстрим-спорт 🆕:3zz3y23y3;Фермерство 🆕:zyz3z3231;Безумная наука 🆕:23y2zz123;Мифология 🆕:31221yy33;Технологии 🆕:zyz32z132;Воры 🆕:2131z2y33");
 const P=parse("PC:23233z123;G64:23223y123;TES:1y11y332z;Master V:2y11y323y;Gameling:1y22z332z;Vena Gear:2112z3231;Vena Oasis:3112zy132;Super TES:2223y232y;Playsystem:3132yz132;TES 64:21y1y2322;DreamVast:3y13yyy33;Playsystem 2:3132y2231;mBox:3122yy132;Game Sphere:11y1y3221;GS:223223321;PPS:3y3111123;mBox 360:3232y2123;Nuu:1zy3y333y;Playsystem 3:3223y1132;grPhone:11y2y323z;grPad:12y22323z;mPad:y212y2y21;Wuu:2y13y323y;OYA:2y1213132;mBox One:3122y2y31;Playsystem 4:3132y2132;mBox Next:2221y3231;Playsystem 5:3y23y2132;Своя консоль:?????????");
 // Важность ползунков (%) и метки по одному жанру
 const I=[[100,80,0,0,80,100,0,100,80],[80,75,100,50,100,25,100,80,25],[25,80,100,100,80,0,100,80,25],[100,100,25,0,100,100,50,100,80],[80,100,0,0,100,80,0,100,80],[0,100,0,0,100,0,0,100,80]];
@@ -57,24 +69,43 @@ function score(t,g,g2,a,p){
 }
 const best=(n,f)=>[...Array(n).keys()].map(i=>[i,f(i)]).sort((a,b)=>b[1]-a[1]);
 
+const st={t:-1,g:-1,g2:-1,a:-1,p:-1};
+const E=['💥','🗺️','🐉','🕹️','♟️','🎈'];
+const chips=(k,list)=>`<div class="chips">${list.map((x,i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${st[k]==i}">${x}</button>`).join('')}</div>`;
+function form(){
+ const gl=G.map((x,i)=>E[i]+' '+x);
+ $('form').innerHTML=`<span class="step">1. Тема</span>${sel('t','',names(T),'— выбери тему —')}
+ <span class="step">2. Жанр</span>${chips('g',gl)}<span class="step">Второй жанр (по желанию)</span>${chips('g2',gl)}
+ <span class="step">3. Аудитория</span>${chips('a',A)}<span class="step">4. Платформа</span>${sel('p','',names(P),'— выбери платформу —')}
+ <div class="act"><button id="rnd">🎲 Случайная идея</button><button id="clr">Сбросить</button></div>`;
+ $('t').value=st.t;$('p').value=st.p;
+ $('t').onchange=$('p').onchange=e=>{st[e.target.id]=+e.target.value;build()};
+ $('form').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('app').oninput=null;const k=b.dataset.k,i=+b.dataset.i;st[k]=st[k]==i?-1:i;if(st.g==st.g2||st.g<0)st.g2=-1;form();build()});
+ const r=n=>Math.floor(Math.random()*n);
+ $('rnd').onclick=()=>{Object.assign(st,{t:r(T.length),g:r(6),g2:-1,a:r(3),p:r(P.length-1)});form();build()};
+ $('clr').onclick=()=>{for(const k in st)st[k]=-1;form();build()};
+}
 function build(){
- const t=+$('t').value,g=+$('g').value,a=+$('a').value,p=+$('p').value;let g2=+$('g2').value;if(g2==g)g2=-1;
+ const {t,g,g2,a,p}=st;
+ const left=[['тему',t],['жанр',g],['аудиторию',a],['платформу',p]].filter(x=>x[1]<0).map(x=>x[0]);
+ if(left.length){$('out').innerHTML=`<div class="box center"><div class="ring"><b>?</b></div><p>Выбери ${left.join(', ')} — и здесь появится разбор.</p></div>`;return}
  const sc=score(t,g,g2,a,p),combo=g2<0?null:C[g*5+(g2<g?g2:g2-1)];
  const ratio=combo?+combo[0]:R[g];
  const marks=combo?[...combo[1]]:[...M[g]];
  const w=combo?marks.map(c=>({3:100,2:80,0:50,y:15,z:0})[c]):I[g];
- let D=0,Te=0,html='';
+ let D=0,Te=0,html='',bad=[],big=0;
  for(let st=0;st<3;st++){
   const ids=[0,1,2].map(i=>st*3+i),sum=ids.reduce((s,i)=>s+w[i],0);
-  html+=`<h2>Этап ${st+1}</h2>`+ids.map(i=>{const q=w[i]/sum,m=marks[i];D+=q*DT[i][0];Te+=q*DT[i][1];
+  html+=`<h2>Этап ${st+1}</h2>`+ids.map(i=>{const z=ids.filter(j=>!w[j]).length,q=w[i]?(1-.1*z)*w[i]/sum:.1,m=marks[i];
+   if('+32'.includes(m)){if(q<.2)bad.push(S[i]+': меньше 20%');if(q>.4)big++}if('-yz'.includes(m)&&q>.4)bad.push(S[i]+': больше 40%');D+=q*DT[i][0];Te+=q*DT[i][1];
    return `<div class="s"><span class="${cls(m)}">&nbsp;${S[i]} ${combo?Y[m]:m=='0'?'~':m}</span><div class="bar"><i style="width:${q*100}%"></i></div><span>${Math.round(q*100)}% времени</span></div>`}).join('');
  }
  const warn=[['тема и жанр',T[t][1][g]],['тема и аудитория',T[t][1][6+a]],['платформа и жанр',P[p][1][g]],['платформа и аудитория',P[p][1][6+a]]].filter(x=>'yz'.includes(x[1])).map(x=>x[0]);
  const top=(title,list,f)=>`<p><b>${title}:</b> ${best(list.length,f).filter(x=>!Number.isNaN(x[1])).slice(0,4).map(x=>`${list[x[0]]} (${x[1]})`).join(', ')}</p>`;
- $('out').innerHTML=`<div class="box"><div class="score">${sc}/100</div><b>${sc>=85?'Отличное сочетание, делай!':sc>=70?'Хорошее сочетание':sc>=50?'Средне, есть варианты лучше':'Слабо, лучше поменять'}</b>
+ $('out').innerHTML=`<div class="box center"><div class="ring" style="--v:${sc};--c:${sc>=70?'#35b866':sc>=50?'#e6a21a':'#e0525c'}"><b>${sc}</b></div><b>${sc>=85?'Отличное сочетание, делай!':sc>=70?'Хорошее сочетание':sc>=50?'Средне, есть варианты лучше':'Слабо, лучше поменять'}</b>
  <p>${warn.length?'Плохо сочетаются: '+warn.join('; ')+'.':'Явных конфликтов нет.'}${P[p][1][0]=='?'?' Для своей консоли данных по системам нет (???), считаю только тему.':''}</p></div>
  <div class="box"><b>Целевое Техника/Дизайн: ${ratio}</b>. Расчётное по этим долям: ${(Te/D).toFixed(2)}${html}
- <p>Доли времени — ориентир по таблицам. Если игра не даёт поставить 0%, оставь минимум.</p></div>
+ <p><b>${!bad.length&&big>=2?'✅ Правила тайм-менеджмента из гайда выполнены':'⚠️ Проверь ползунки: '+(bad.join(', ')||'дай важным областям больше 40% хотя бы дважды')}</b></p><p>Доли времени — ориентир по таблицам. Даже при ползунке на нуле область получает около 10% времени.</p></div>
  <div class="box"><h2>Что подойдёт лучше</h2>
  ${top('Платформы',names(P),i=>P[i][1][0]=='?'?NaN:score(t,g,g2,a,i))}
  ${top('Темы',names(T),i=>score(i,g,g2,a,p))}
@@ -86,6 +117,7 @@ function rating(){
  const rng=(v,n)=>v<0?[...Array(n).keys()]:[v];
  for(const t of rng(f[0],T.length))for(const g of rng(f[1],6))for(const a of rng(f[2],3))for(const p of rng(f[3],P.length-1))res.push([score(t,g,-1,a,p),t,g,a,p]);
  res.sort((a,b)=>b[0]-a[0]);
+ if(f.every(x=>x<0)){$('list').innerHTML='Выбери хотя бы один фильтр.';return}
  $('list').innerHTML=table(['Балл','Тема','Жанр','Аудитория','Платформа'],res.slice(0,40).map(([s,t,g,a,p])=>`<tr><td>${s}</td><td>${T[t][0]}</td><td>${G[g]}</td><td>${A[a]}</td><td>${P[p][0]}</td></tr>`));
 }
 function tables(){
@@ -99,16 +131,25 @@ function tables(){
  <h2>Очки дизайна и технологии по ползункам</h2>${table(['Ползунок','Дизайн','Технология'],DT.map((d,i)=>`<tr><td>${S[i]}</td><td>${d[0]}</td><td>${d[1]}</td></tr>`))}`;
 }
 const pages={
-'Конструктор':()=>{$('app').innerHTML=`<div class="f">${sel('t','Тема',names(T))}${sel('g','Жанр',G)}${sel('g2','Второй жанр',G,'Нет')}${sel('a','Аудитория',A)}${sel('p','Платформа',names(P))}</div><div id="out"></div>`;$('a').value=1;$('app').onchange=build;build()},
+'Конструктор':()=>{$('app').onchange=null;$('app').innerHTML='<div class="cols"><div class="box" id="form"></div><div id="out"></div></div>';form();build()},
 'Топ комбинаций':()=>{$('app').innerHTML=`<p>Зафиксируй то, что уже есть, остальное подберётся. Показаны 40 лучших с одним жанром.</p><div class="f">${sel('ft','Тема',names(T),'Любая')}${sel('fg','Жанр',G,'Любой')}${sel('fa','Аудитория',A,'Любая')}${sel('fp','Платформа',names(P).slice(0,-1),'Любая')}</div><div class="box" id="list"></div>`;$('app').onchange=rating;rating()},
 'Все таблицы':()=>{$('app').innerHTML=`<input id="q" placeholder="Поиск темы или платформы"><div id="tb"></div>`;$('app').onchange=null;$('q').oninput=tables;tables()},
-'Советы':()=>{$('app').onchange=null;$('app').innerHTML=`<div class="box"><ul>
-<li>Делай отчёты по играм: они дают очки исследований и подсказки о сочетаниях.</li>
-<li>PC — безопасный выбор почти для любого жанра, но по таблице он плох для казуальных.</li>
-<li>Исследуй новые функции и собирай из них свои движки.</li>
-<li>Новый хит должен превзойти твой прошлый результат, поэтому улучшай игры постепенно.</li>
-<li>Когда денег мало, бери контракты.</li></ul>
-<p>Звёздочка у темы перенесена из исходной таблицы. Балл 0–100 — моя формула поверх таблиц, а не оценка из игры. Французская таблица консолей расходится с английской, поэтому в расчёте участвует только английская.</p></div>`}};
+'Советы':()=>{$('app').onchange=null;$('app').innerHTML=Object.entries({"⭐ Главный секрет отзывов": ["Игра сравнивает релиз с твоим же рекордом. Улучшай счёт понемногу, примерно на 12–13%.", "Скачок больше 20% задирает планку, и следующие игры оценят хуже.", "Если очков вышло слишком много, часть багов можно не исправлять."], "🚫 Штрафы": ["Не выпускай одну и ту же тему и жанр дважды подряд.", "Не делай сиквел или дополнение раньше чем через 40 недель.", "ММО делай только с великим комбо.", "Сиквел на новом движке даёт бонус, на старом — штраф."], "🏁 Старт в гараже": ["Спорт/Экшен, затем Военная и Средневековая стратегии: ползунки 100/50/0, 0/50/100, 0/100/50.", "Потом свой движок с 2D-графикой V2, Гонки, симуляторы и Фэнтези/Приключения.", "РПГ: 0/100/100, 100/100/50, 100/100/100.", "В офис переходи с запасом около 2 млн и доступной 3D-графикой V1."], "👥 Команда": ["Нанимай сбалансированных с бюджетом 80К или 440К. Автор гайда советует слабых: они заметнее растут.", "Первая игра с новичком часто получает оценку ниже: сделай с ним маленький проект.", "Чередуй виды обучения: два одинаковых подряд почти бесполезны.", "Для средней игры нужно 3 человека, для большой 5, для AAA 6."], "📈 Издатель и маркетинг": ["Средние игры выпускай через издателя до 100 тыс. фанатов, большие — до 400 тыс.", "Кампания 500К в начале этапа 2, затем малые по 50К (для больших 150К, для AAA вместо 500К — 2 млн).", "Старайся, чтобы выставка G3 (6-й месяц) попала на разработку."], "🧢 Потолок оценки": ["Маленькая игра вне гаража и средняя без 100 тыс. фанатов ограничены 9.", "Большой нужна 2D V4+ или 3D V3+, а AAA — 3D V5+ и три специалиста.", "Для четырёх десяток нужны минимум два специалиста на важных областях."], "ℹ️ О данных": ["Советы — пересказ руководства из русской фанатской вики. Оно может отставать от новых версий.", "🆕 — темы из обновления 1.6.", "Балл в конструкторе — моя оценка совместимости. Формула игры — на вкладке «Калькулятор»."]}).map(([k,v])=>`<div class="box"><h2 style="margin-top:0">${k}</h2><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}};
+pages['Калькулятор']=()=>{
+ const num=(id,l)=>`<label>${l}<input id="${id}" type="number" min="0" inputmode="numeric"></label>`;
+ const opt=(id,l,o)=>`<label>${l}<select id="${id}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>`;
+ $('app').innerHTML=`<div class="f">${num('cd','Дизайн')}${num('ct','Технология')}${num('cb','Баги')}${num('cr','Твой рекорд (Д+Т с поправками)')}
+ ${sel('cg','Жанр',G,'— выбери —')}
+ ${opt('cm','Ползунки по правилам',[[.2,'Да'],[0,'Нет']])}${opt('cs','Сиквел',[[0,'Нет'],[.2,'На новом движке'],[-.1,'На старом движке']])}
+ ${opt('cp','Повтор комбо или рано сиквел',[[0,'Нет'],[.4,'Да']])}${opt('ctr','Тренд',[[1,'Нет'],[1.2,'Попал'],[.85,'Мимо «странного комбо»']])}
+ ${opt('cz','Размер вырос',[[1,'Нет'],[1.2,'Малая → средняя'],[1.167,'Средняя → большая'],[1.286,'Большая → AAA']])}</div><div class="box center" id="cres"></div>`;
+ const calc=()=>{const v=i=>+$(i).value,d=v('cd'),t=v('ct'),g=v('cg'),s=d+t;
+  if(!d||!t||g<0){$('cres').textContent='Введи дизайн, технологию и жанр.';return}
+  const delta=Math.abs(d*R[g]-t)/Math.max(d,t),bal=s<30?0:delta<=.25?.1:delta<=.5?0:-.1;
+  const q=1+bal+v('cm')+v('cs')-v('cp'),score=s*q*Math.max(0,1-.8*v('cb')/s)*v('ctr');
+  const target=v('cr')*v('cz')*1.12,rev=target?Math.min(10,Math.max(1,10*score/target)):0;
+  $('cres').innerHTML=`<h2>Игровой счёт: ${score.toFixed(0)}</h2><p>Отклонение баланса: ${(delta*100).toFixed(0)}%, качество: ${q.toFixed(2)}</p>`+(target?`<p>Цель: ${target.toFixed(0)}</p><h2>Ожидаемый отзыв: около ${rev.toFixed(1)}/10</h2>`:'<p>Введи рекорд, чтобы получить прогноз отзыва.</p>')+'<p>Упрощённо: без модификаторов платформы и аудитории, без потолка по размеру игры и особых правил первых рекордов.</p>'};
+ $('app').onchange=$('app').oninput=calc;calc()};
 for(const k in pages){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[...$('nav').children].forEach(x=>x.classList.toggle('on',x==b));pages[k]()};$('nav').append(b)}
 $('nav').firstChild.click();
 </script></body></html>
